@@ -92,9 +92,13 @@ jobs:
       - name: Set up gcloud
         uses: google-github-actions/setup-gcloud@v2
 
+      # Cloud Run pulls the image through the "dockerhub" Artifact Registry
+      # remote repository, which proxies and caches Docker Hub.
       - name: Render Cloud Run service
+        env:
+          IMAGE: us-central1-docker.pkg.dev/softsrv-206519/dockerhub/${{ secrets.DOCKER_USERNAME }}/gather-your-party:${{ steps.vars.outputs.sha }}
         run: |
-          sed "s|__IMAGE__|${{ secrets.DOCKER_USERNAME }}/gather-your-party:${{ steps.vars.outputs.sha }}|g" service.yaml > service.rendered.yaml
+          sed "s|__IMAGE__|${IMAGE}|g" service.yaml > service.rendered.yaml
 
       - name: Deploy to Cloud Run
         run: gcloud run services replace service.rendered.yaml --region us-central1
